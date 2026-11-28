@@ -1,0 +1,79 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python validators
+        shell: bash
+        run: python3 -m pip install --user numpy
+
+      - name: Install Zig 0.13.0
+        shell: bash
+        run: |
+          curl -fsSLo zig.tar.xz https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz
+          tar -xf zig.tar.xz
+          echo "$GITHUB_WORKSPACE/zig-linux-x86_64-0.13.0" >> "$GITHUB_PATH"
+
+      - name: Fetch Vibe SDK
+        shell: bash
+        run: sh scripts/fetch-sdk.sh
+
+      - name: Generate test inputs
+        shell: bash
+        run: python3 tools/make_test_inputs.py
+
+      - name: Build firmware
+        shell: bash
+        run: sh sdk/tools/build.sh ../firmware/mda-vibe
+
+      - name: Validate firmware
+        shell: bash
+        run: node sdk/tools/vibe-check.mjs sdk/build/mda-vibe.wasm --manifest firmware/mda-vibe/firmware.json --seconds 5
+
+      - name: Render scripted audio and display
+        shell: bash
+        run: |
+          for t in test engines fx demo keys dx-vibrato pitch midi-grand midi-epiano jx10 vocoder talkbox input-fallback; do
+            mkdir -p sdk/build/mda-vibe-$t
+            node sdk/tools/wasmtest.mjs sdk/build/mda-vibe.wasm \
+              firmware/mda-vibe/wasmtest-$t.json sdk/build/mda-vibe-$t
+          done
+
+      - name: Check tuned dry engines
+        shell: bash
+        run: |
+          python3 tools/check_dx_vibrato.py sdk/build/mda-vibe-dx-vibrato/audio.wav
+          python3 tools/check_pitch.py sdk/build/mda-vibe-pitch/audio.wav
+          python3 tools/check_all_notes.py sdk/build/mda-vibe-midi-grand/audio.wav
+          python3 tools/check_all_notes.py sdk/build/mda-vibe-midi-epiano/audio.wav
+
+      - name: Check JX10, vocoder, talkbox and fallback
+        shell: bash
+        run: python3 tools/check_new_fx.py sdk/build
+
+      - name: Check sample rates and block sizes
+        shell: bash
+        run: node tools/check_blocks.mjs sdk/build/mda-vibe.wasm
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mda-vibe
+          path: |
+            sdk/build/mda-vibe.zip
+            sdk/build/mda-vibe.wasm
+            sdk/build/mda-vibe.json

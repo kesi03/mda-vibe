@@ -1,0 +1,14 @@
+_mda-reference/
+sdk/build/
+sdk/zig-cache/
+sdk/zig-out/
+build/
+out/
+out-*/
+tools/shim/
+*.wasm
+*.zip
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

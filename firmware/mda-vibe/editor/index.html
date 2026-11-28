@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mda VIBE · Editor</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --night:#0E1016; --panel:#171B24; --panel2:#202633; --line:#354054;
+    --amber:#E8A13A; --gold:#F2C14E; --cream:#F3EFE6; --muted:#9AA5B6;
+    --green:#7ED6A5; --violet:#9C8CF0; --blue:#65B7E8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--night); color:var(--cream);
+         font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+         background-image:radial-gradient(circle at 78% 0%,rgba(232,161,58,.10),transparent 42%),
+                          repeating-linear-gradient(0deg,transparent 0 39px,rgba(232,161,58,.018) 39px 40px); }
+  .hero { display:flex; align-items:center; gap:16px; padding:15px 18px; border:2px solid var(--amber);
+          border-radius:14px; background:linear-gradient(115deg,#171B24,#2A2027 62%,#10131A);
+          position:relative; overflow:hidden; }
+  .hero:after { content:""; position:absolute; right:-52px; top:-100px; width:280px; height:280px;
+                border:18px solid rgba(242,193,78,.09); border-radius:50%; }
+  .mark { width:98px; height:70px; flex:none; }
+  h1 { margin:0; font-size:clamp(30px,5vw,52px); line-height:.92; letter-spacing:.03em; color:var(--amber);
+       text-shadow:2px 2px 0 #5E360B; }
+  .kicker { font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); }
+  .brand p { margin:6px 0 0; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); }
+  .badge { margin-left:auto; flex:none; border:2px dashed var(--gold); border-radius:50%; width:86px; height:86px;
+           display:grid; place-content:center; text-align:center; color:var(--gold); font-size:10px;
+           font-weight:800; letter-spacing:.1em; line-height:1.3; transform:rotate(-7deg); }
+  .status { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:10px 0 14px; padding:8px 12px;
+            border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+  #status { flex:1; min-width:200px; color:var(--gold); font-variant-numeric:tabular-nums; font-size:12px; }
+  .pill { padding:3px 9px; border-radius:999px; border:1px solid rgba(232,161,58,.35);
+          background:rgba(232,161,58,.10); color:var(--amber); font-size:10px; font-weight:700;
+          letter-spacing:.12em; text-transform:uppercase; }
+  .pill.alt { border-color:rgba(126,214,165,.35); background:rgba(126,214,165,.10); color:var(--green); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+  button, select { font:inherit; color:var(--cream); background:var(--night); border:1px solid var(--line);
+                   border-radius:6px; padding:6px 10px; }
+  button { cursor:pointer; color:var(--amber); border-color:var(--amber); font-weight:700;
+           font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+  button:hover { background:var(--amber); color:var(--night); }
+  button:active { transform:translateY(1px); }
+  button.on { background:var(--amber); color:var(--night); }
+  button.hot { color:var(--green); border-color:var(--green); }
+  button.hot:hover { background:var(--green); color:var(--night); }
+  select { width:100%; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .tabs button { padding:8px 13px; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:14px; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:14px; margin:0 0 14px;
+           background:linear-gradient(180deg,var(--panel2),var(--panel)); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  h2 { margin:0 0 10px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--amber);
+       display:flex; align-items:baseline; gap:10px; }
+  h2 small { font-size:10px; letter-spacing:.08em; text-transform:none; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 16px; }
+  .ctl { display:grid; grid-template-columns:minmax(88px,1fr) minmax(80px,1.1fr) 72px;
+         align-items:center; gap:8px; }
+  .ctl label { font-size:11px; color:var(--muted); }
+  .ctl output { text-align:right; color:var(--cream); font-size:11px; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--amber); height:18px; }
+  .progs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-height:210px; overflow:auto; padding-right:4px; }
+  .progs button { padding:8px 4px; font-size:9px; letter-spacing:.02em; line-height:1.2;
+                  text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+  .keys { position:relative; display:flex; height:96px; border:1px solid var(--line); border-radius:8px;
+          overflow:hidden; background:#0A0C11; box-shadow:inset 0 7px 0 #2A303C, 0 5px 14px rgba(0,0,0,.35); }
+  .keys button { border:0; border-radius:0; padding:0; min-width:0; font-size:9px; letter-spacing:0;
+                 text-transform:none; touch-action:none; user-select:none; }
+  .keys button.white { flex:1 1 0; height:100%; z-index:1; color:#5B452B;
+    background:linear-gradient(180deg,#FCF7EA,#EFE4CC 70%,#D3C29C);
+    border-right:1px solid #8B7A5D; border-bottom:3px solid #B9A783; }
+  .keys button.white:last-of-type { border-right:0; }
+  .keys button.white:active, .keys button.white.held { background:linear-gradient(180deg,var(--amber),#C66F13); color:#0E1016; }
+  .keys button.black { position:absolute; top:0; height:62%; width:4%; z-index:3; transform:translateX(-50%);
+    color:#A98D6F; background:linear-gradient(90deg,#050607,#272018 20%,#130F0C 70%,#050607);
+    border:1px solid #000; border-top:0; border-radius:0 0 5px 5px;
+    box-shadow:0 4px 0 #050607, 0 6px 7px rgba(0,0,0,.55), inset 0 -6px 6px rgba(255,255,255,.05); }
+  .keys button.black:active, .keys button.black.held { background:linear-gradient(180deg,var(--amber),#8C4B08); color:#0E1016; }
+  .display { width:480px; max-width:100%; image-rendering:pixelated; border:1px solid var(--line); border-radius:6px; }
+  .stripes { height:8px; border-radius:4px; margin:16px 0;
+             background:linear-gradient(90deg,var(--amber) 0 25%,var(--green) 25% 50%,var(--violet) 50% 75%,var(--blue) 75%); }
+  footer { padding:10px 4px 24px; color:#6D7788; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="mark" viewBox="0 0 98 70" aria-label="mda VIBE keys and FM wave">
+    <circle cx="49" cy="32" r="30" fill="#E8A13A" opacity=".13"/>
+    <path d="M6 38 Q18 8 30 38 T54 38 T78 38 T94 38" fill="none" stroke="#65B7E8" stroke-width="3" opacity=".85"/>
+    <path d="M6 46 H92" stroke="#9C8CF0" stroke-width="2" opacity=".7"/>
+    <rect x="8" y="52" width="82" height="14" rx="3" fill="#F3EFE6" stroke="#E8A13A" stroke-width="2"/>
+    <path d="M20 52 V66 M32 52 V66 M44 52 V66 M56 52 V66 M68 52 V66 M80 52 V66" stroke="#171B24" stroke-width="2"/>
+    <path d="M26 52 V60 M38 52 V60 M62 52 V60 M74 52 V60" stroke="#0A0C11" stroke-width="4"/>
+  </svg>
+  <div class="brand">
+    <div class="kicker">Vibe FM · mda-inspired keyboard and rack</div>
+    <h1>mda VIBE</h1>
+    <p>Grand · ePiano · subSynth · DX10 · JX10 · Leslie · vocoder · talkbox</p>
+  </div>
+  <div class="badge">5 ENGINES<br>120 PROGRAMS</div>
+</header>
+
+<div class="status">
+  <span id="status">loading factory programs…</span>
+  <span class="pill" id="engine-pill">GRAND</span>
+  <span class="pill alt" id="program-pill">01</span>
+  <span class="pill alt" id="preset-pill">mda Piano</span>
+</div>
+
+<div class="two">
+  <section class="panel">
+    <h2>A · Engine &amp; programs <small>read-only mda factory tables</small></h2>
+    <select id="engine-select" aria-label="Engine"></select>
+    <div class="progs" id="progs"></div>
+    <div class="row">
+      <button id="prev">◀ program</button><button id="next">program ▶</button>
+      <button id="refresh">refresh</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>B · Keys <small>C3 – B4 · velocity 0.90</small></h2>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button id="demo" class="hot">play demo</button><button id="stop">stop</button>
+      <button id="panic">panic</button><button id="save">save state</button>
+    </div>
+  </section>
+</div>
+
+<div class="stripes"></div>
+<div class="tabs" id="tabs" aria-label="Parameter tabs"></div>
+
+<div class="two">
+  <section class="panel">
+    <h2 id="param-title">Parameters <small>from the firmware, not a second copy</small></h2>
+    <div class="grid" id="params"></div>
+  </section>
+  <section class="panel">
+    <h2>Device display <small>everything here also works without this page</small></h2>
+    <canvas class="display" id="display" width="480" height="320"></canvas>
+    <div class="row"><span class="pill">DATA + ENTER: FOCUS</span><span class="pill alt">HOME: controls</span></div>
+  </section>
+</div>
+
+<footer>Built with the VIBE FM SDK · DSP © Paul Kellett (mda) · the firmware stays playable without this page</footer>
+
+<script src="vibe-editor.js"></script>
+<script>
+(async () => {
+  await vibe.ready;
+  const $ = (id) => document.getElementById(id);
+  const engine = vibe.byId('engine');
+  const program = vibe.byId('program');
+  const controls = new Map();
+  const heldNotes = new Set();
+  let statusParts = ['mda-vibe', 'GRAND', '0', 'mda Piano'];
+  let activeTab = '';
+
+  const PROGRAMS = {
+    GRAND: ['mda Piano','Plain Piano','Compressed Piano','Dance Piano','Concert Piano','Dark Piano','School Piano','Broken Piano'],
+    'E.PIANO': ['Default','Bright','Mellow','Autopan','Tremolo','(default)','(default)','(default)'],
+    'SUB BASS': ['SUB 1','SUB 2','SUB 3','SUB 4','SUB 5','SUB 6','SUB 7','SUB 8'],
+    'FM DX': ['Bright E.Piano','Jazz E.Piano','E.Piano Pad','Fuzzy E.Piano','Soft Chimes','Harpsichord','Funk Clav','Sitar',
+      'Chiff Organ','Tinkle','Space Pad','Koto','Harp','Jazz Guitar','Steel Drum','Log Drum',
+      'Trumpet','Horn','Reed 1','Reed 2','Violin','Chunky Bass','E.Bass','Clunk Bass',
+      'Thick Bass','Sine Bass','Square Bass','Upright Bass 1','Upright Bass 2','Harmonics','Scratch','Syn Tom'],
+    JX10: [
+      "Monosynth", "Echo Pad [SA]", "Space Chimes [SA]", "Solid Backing", "Velocity Backing [SA]", "Rubber Backing [ZF]",
+      "808 State Lead", "Mono Glide", "Detuned Techno Lead", "Hard Lead [SA]", "Bubble", "Monosynth",
+      "Moogcury Lite", "Gangsta Whine", "Higher Synth [ZF]", "303 Saw Bass", "303 Square Bass", "Analog Bass",
+      "Analog Bass 2", "Low Pulses", "Sine Infra-Bass", "Wobble Bass [SA]", "Squelch Bass", "Rubber Bass [ZF]",
+      "Soft Pick Bass", "Fretless Bass", "Whistler", "Very Soft Pad", "Pizzicato", "Synth Strings",
+      "Synth Strings 2", "Leslie Organ", "Click Organ", "Hard Organ", "Bass Clarinet", "Trumpet",
+      "Soft Horn", "Brass Section", "Synth Brass", "Detuned Syn Brass [ZF]", "Power PWM", "Water Velocity [SA]",
+      "Ghost [SA]", "Soft E.Piano", "Thumb Piano", "Steel Drums [ZF]", "Warm Monosynth", "Soft Pad 2",
+      "Glass Bell Pad", "Solid Backing 2", "Techno Lead 2", "Round Bass", "Acid Bass 2", "Bubble Pluck",
+      "Soft Horn 2", "Bell Keys", "Tiny Chimes", "Reso Blip", "Car Horn", "Helicopter",
+      "Arctic Wind", "Thip", "Synth Tom", "Squelchy Frog"
+    ]
+  };
+
+  function fmt(p, v) {
+    if (p.steps > 1 && p.choices && p.choices.length) {
+      const span = (p.max - p.min) / (p.steps - 1);
+      const k = Math.max(0, Math.min(p.choices.length - 1, Math.round((v - p.min) / span)));
+      return p.choices[k] || '';
+    }
+    if (p.steps > 1) return String(Math.round(v - p.min));
+    if (p.unit === 'st' || p.unit === 'oct') return (v > 0 ? '+' : '') + v.toFixed(0) + ' ' + p.unit;
+    if (p.unit === 'ms') return v.toFixed(0) + ' ms';
+    return v.toFixed(2);
+  }
+
+  function addControl(p) {
+    const row = document.createElement('div'); row.className = 'ctl';
+    const label = document.createElement('label'); label.textContent = p.name;
+    const out = document.createElement('output');
+    let input;
+    if (p.steps > 1 && p.choices && p.choices.length) {
+      input = document.createElement('select');
+      p.choices.forEach((name, k) => input.add(new Option(name, String(k))));
+      input.onchange = () => vibe.set(p.i, p.min + (+input.value) * (p.max - p.min) / (p.steps - 1));
+    } else if (p.steps > 1) {
+      input = document.createElement('select');
+      for (let k = 0; k < p.steps; k++) input.add(new Option(String(k + Math.round(p.min)), String(k)));
+      input.onchange = () => vibe.set(p.i, p.min + (+input.value) * (p.max - p.min) / (p.steps - 1));
+    } else {
+      input = document.createElement('input'); input.type = 'range';
+      input.min = '0'; input.max = '1000'; input.step = '1';
+      input.oninput = () => vibe.set(p.i, p.min + (+input.value) / 1000 * (p.max - p.min));
+    }
+    row.append(label, input, out);
+    $('params').append(row);
+    controls.set(p.id, { p, input, out });
+  }
+
+  function tabsFromParams() {
+    const names = [];
+    for (const p of vibe.params) {
+      const tab = String(p.group || '').split('·')[0].trim() || 'PERFORMANCE';
+      if (!names.includes(tab)) names.push(tab);
+    }
+    return names;
+  }
+
+  function showTab(tab) {
+    activeTab = tab;
+    $('params').replaceChildren();
+    controls.clear();
+    for (const p of vibe.params) {
+      const group = String(p.group || '').split('·')[0].trim() || 'PERFORMANCE';
+      if (group === tab) addControl(p);
+    }
+    for (const b of $('tabs').children) b.classList.toggle('on', b.textContent === tab);
+    $('param-title').firstChild.textContent = tab + ' ';
+    update(vibe.values);
+  }
+
+  function engineName() {
+    const k = Math.round(vibe.values[engine.i] || 0);
+    return (engine.choices && engine.choices[k]) || 'GRAND';
+  }
+
+  function renderPrograms() {
+    const name = engineName();
+    const list = PROGRAMS[name] || PROGRAMS.GRAND;
+    const selected = Math.round(vibe.values[program.i] || 0);
+    const host = $('progs');
+    host.replaceChildren();
+    list.forEach((preset, i) => {
+      const b = document.createElement('button');
+      b.textContent = String(i + 1).padStart(2, '0') + ' · ' + preset;
+      b.title = preset;
+      b.classList.toggle('on', i === selected);
+      b.onclick = () => vibe.set(program.i, i);
+      host.append(b);
+    });
+  }
+
+  function update(values) {
+    for (const { p, input, out } of controls.values()) {
+      const v = values[p.i];
+      if (document.activeElement !== input) {
+        if (p.steps > 1 && p.choices && p.choices.length) {
+          const span = (p.max - p.min) / (p.steps - 1);
+          input.value = String(Math.max(0, Math.min(p.steps - 1, Math.round((v - p.min) / span))));
+        } else if (p.steps > 1) {
+          input.value = String(Math.max(0, Math.min(p.steps - 1, Math.round(v - p.min))));
+        } else {
+          input.value = String(Math.round((v - p.min) / (p.max - p.min) * 1000));
+        }
+      }
+      out.textContent = fmt(p, v);
+    }
+    if (engine) $('engine-select').value = String(Math.round(values[engine.i] || 0));
+    $('engine-pill').textContent = engineName();
+    $('program-pill').textContent = String(Math.round(values[program.i] || 0) + 1).padStart(2, '0');
+    $('preset-pill').textContent = statusParts[3] || 'factory';
+    for (const b of $('progs').children) b.classList.remove('on');
+    const slot = Math.round(values[program.i] || 0);
+    if ($('progs').children[slot]) $('progs').children[slot].classList.add('on');
+  }
+
+  function parseStatus(bytes) {
+    let text = '';
+    try { text = new TextDecoder().decode(bytes); }
+    catch (_) { text = Array.from(bytes, (b) => String.fromCharCode(b)).join(''); }
+    if (!text.startsWith('mda-vibe|')) return;
+    statusParts = text.split('|');
+    $('status').textContent = statusParts.slice(1).join(' · ');
+    $('engine-pill').textContent = statusParts[1] || engineName();
+    $('preset-pill').textContent = statusParts.slice(3).join('|') || 'factory';
+    renderPrograms();
+    update(vibe.values);
+  }
+
+  function send(bytes) { vibe.send(new Uint8Array(bytes)); }
+
+  function noteName(n) {
+    const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    return names[n % 12] + (Math.floor(n / 12) - 1);
+  }
+
+  function buildKeys() {
+    const host = $('keys');
+    const white = [0, 2, 4, 5, 7, 9, 11];
+    const black = [[1, 0], [3, 1], [6, 3], [8, 4], [10, 5]];
+    for (let oct = 0; oct < 2; oct++) {
+      for (const semi of white) {
+        const n = 48 + oct * 12 + semi;
+        const b = document.createElement('button');
+        b.className = 'white'; b.textContent = noteName(n); b.title = noteName(n);
+        wireNote(b, n); host.append(b);
+      }
+    }
+    for (let oct = 0; oct < 2; oct++) {
+      for (const [semi, after] of black) {
+        const n = 48 + oct * 12 + semi;
+        const b = document.createElement('button');
+        b.className = 'black'; b.title = noteName(n);
+        b.style.left = (((oct * 7 + after + 1) * 100 / 14) - 2) + '%';
+        wireNote(b, n); host.append(b);
+      }
+    }
+  }
+
+  function wireNote(button, n) {
+    const on = (e) => {
+      e.preventDefault();
+      if (heldNotes.has(n)) return;
+      heldNotes.add(n); button.classList.add('held');
+      vibe.note(n, 0.90);
+      try { button.setPointerCapture(e.pointerId); } catch (_) {}
+    };
+    const off = (e) => {
+      if (!heldNotes.has(n)) return;
+      heldNotes.delete(n); button.classList.remove('held');
+      vibe.note(n, 0);
+    };
+    button.onpointerdown = on;
+    button.onpointerup = off;
+    button.onpointercancel = off;
+  }
+
+  if (engine) {
+    engine.choices.forEach((name, k) => $('engine-select').add(new Option(name, String(k))));
+    $('engine-select').onchange = (e) => vibe.set(engine.i, +e.target.value);
+  }
+  $('prev').onclick = () => vibe.set(program.i, vibe.values[program.i] - 1);
+  $('next').onclick = () => vibe.set(program.i, vibe.values[program.i] + 1);
+  $('demo').onclick = () => send([0x23]);
+  $('stop').onclick = () => send([0x22]);
+  $('panic').onclick = () => send([0x24]);
+  $('save').onclick = () => send([0x21]);
+  $('refresh').onclick = () => send([0x20]);
+
+  for (const tab of tabsFromParams()) {
+    const b = document.createElement('button');
+    b.textContent = tab;
+    b.onclick = () => showTab(tab);
+    $('tabs').append(b);
+  }
+  buildKeys();
+  showTab(tabsFromParams()[0] || 'PERFORMANCE');
+  renderPrograms();
+  vibe.onValues(update);
+  vibe.onData(parseStatus);
+  vibe.onFrame((fb) => vibe.paint($('display'), fb));
+  send([0x20]);
+})();
+</script>
+</body>
+</html>
