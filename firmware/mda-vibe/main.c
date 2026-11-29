@@ -919,7 +919,7 @@ void vibe_on_init(float sample_rate)
   vibe_editor_control(P_ARP_ON, VIBE_CTL_TOGGLE);
   vibe_editor_control(P_DEMO_LOOP, VIBE_CTL_TOGGLE);
   vibe_param_help(P_ENGINE, "GRAND/E.PIANO play the mda ROMs; SUB BASS is DX10 via subSynth; FM DX is DX10; JX10 is an eight-voice analogue synth.");
-  vibe_param_help(P_PROGRAM, "Factory programs are read-only; F2/F4 select slots. E.PIANO keeps 5 mda originals and adds 19 examples; JX10 keeps 52 originals and fills the 12 gaps.");
+  vibe_param_help(P_PROGRAM, "Factory programs are read-only; F2/F4 selects slots. E.PIANO: 5 originals + 19 examples; JX10: 52 originals + 12 fills.");
   vibe_param_help(P_FX_ROTARY_ON, "mda Leslie-style two-rotor cabinet with separate slow and fast motors.");
   vibe_param_help(P_FX_ROTARY_DRIVE, "Softens the horn through the rotor; 0 leaves it clean, 1 adds a tanh bite.");
   vibe_param_help(P_FX_PHASER_RATE, "LFO speed of the four-stage phaser, in Hz. The minimum is nearly static.");
