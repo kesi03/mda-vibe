@@ -15,7 +15,7 @@ The audio runs in its own flow (`VIBE_PARALLEL_AUDIO`). Control changes are publ
 - **JX10** — the mda JX10 eight-voice sinc-oscillator synth: oscillator mix and detune, glide, state-variable filter, amplifier envelope, LFO/vibrato and 64 program slots. All 52 original mda patches are kept; the 12 slots the original left blank are filled with derived variants. Note on is immediate; CC 64 sustain, pitch bend and aftertouch are routed to the engine.
 - **Rack FX** — fixed-memory Schroeder room, saturation, two-rotor Leslie, phaser, chorus, flanger, tremolo, auto-pan, ring mod, bit crush and ping-pong/tape echo.
 - **Vocoder / Talkbox** — the mda 8/16-band vocoder and LPC talkbox, grouped on their own **VOX FX** tab in the Editor. `Voc Mod In` / `Talk Mod In` choose **IN 1** or **IN 2**; if the host supplies no audio input, the instrument output is used instead so the effects remain audible. Both default to a completely neutral mix.
-- **120 factory programs** — 8 mda Piano, 8 mda ePiano, 8 sub bass, 32 mda DX10 and 64 mda JX10 slots, stored as read-only generated C tables. Applying a preset copies values into the published parameters; the original tables are never edited.
+- **136 factory programs** — 8 mda Piano, 24 mda ePiano (5 originals plus 19 derived examples), 8 sub bass, 32 mda DX10 and 64 mda JX10 slots, stored as read-only generated C tables. Applying a preset copies values into the published parameters; the original tables are never edited.
 
 There are no runtime sample loads, media dependencies or impulse responses: the sample sets are embedded in the firmware (about 1.97 MiB of int16 data).
 
@@ -116,7 +116,7 @@ node tools/check_blocks.mjs sdk/build/mda-vibe.wasm
 ```text
 firmware/mda-vibe/       the firmware: C, generated ROMs, presets, icon, Editor page
 tools/make_data.py       regenerates the two sample arrays from _mda-reference
-tools/make_presets.py    regenerates the read-only factory preset tables, including 64 JX10 slots
+tools/make_presets.py    regenerates the read-only factory preset tables, including 19 ePiano variants and 64 JX10 slots
 tools/make_test_inputs.py generates the 48 kHz IN 1 / IN 2 fixtures used by wasmtest
 tools/make_icon.py       regenerates icon.png with the Python standard library
 tools/check_pitch.py     checks the dry ROM pitch render from wasmtest-pitch.json
