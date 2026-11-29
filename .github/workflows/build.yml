@@ -47,7 +47,10 @@ jobs:
       - name: Render scripted audio and display
         shell: bash
         run: |
-          for t in test engines fx demo keys dx-vibrato pitch midi-grand midi-epiano jx10 vocoder talkbox input-fallback; do
+          mkdir -p sdk/build/mda-vibe-test
+          node sdk/tools/wasmtest.mjs sdk/build/mda-vibe.wasm \
+            firmware/mda-vibe/wasmtest.json sdk/build/mda-vibe-test
+          for t in engines fx demo keys dx-vibrato pitch midi-grand midi-epiano jx10 vocoder talkbox input-fallback; do
             mkdir -p sdk/build/mda-vibe-$t
             node sdk/tools/wasmtest.mjs sdk/build/mda-vibe.wasm \
               firmware/mda-vibe/wasmtest-$t.json sdk/build/mda-vibe-$t
