@@ -69,6 +69,10 @@ jobs:
         shell: bash
         run: node tools/check_blocks.mjs sdk/build/mda-vibe.wasm
 
+      - name: Put licences and cheat sheet in the zip
+        shell: bash
+        run: python3 scripts/package.py
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -76,4 +80,30 @@ jobs:
           path: |
             sdk/build/mda-vibe.zip
             sdk/build/mda-vibe.wasm
+            LICENSE
+            THIRD-PARTY-NOTICES.md
+            mda-vibe.cheat.html
             sdk/build/mda-vibe.json
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the built firmware
+        uses: actions/download-artifact@v4
+        with:
+          name: mda-vibe
+          path: release-assets
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          find release-assets -type f -print0 |
+            xargs -0 gh release create "$GITHUB_REF_NAME" \
+              --title "$GITHUB_REF_NAME" \
+              --notes "Built from this tag by GitHub Actions. The zip contains the licence, third-party notices and cheat sheet."

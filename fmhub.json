@@ -1,0 +1,11 @@
+{
+  "what": "An mda-inspired keyboard and FX rack for VIBE FM: the original Piano and ePiano ROMs, DX10, subSynth and JX10 engines, 136 factory programs, mda vocoder and talkbox, and a eleven-effect colour rack.",
+  "author": "Kester Simm",
+  "kinds": [
+    "synth"
+  ],
+  "cheat": "https://github.com/kesi03/mda-vibe/blob/master/mda-vibe.cheat.html",
+  "image": "docs/card.png",
+  "color": "#7E57C2",
+  "sounds": "licensed: original mda Piano and mda ePiano sample ROMs by Paul Kellett, MIT; the DSP ports and rack extensions are original work"
+}
